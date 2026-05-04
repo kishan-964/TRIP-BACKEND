@@ -16,6 +16,23 @@ export const getTrips = async (req, res) => {
     });
   }
 };
+ //Get trip by id
+export const getTripById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const trip = await Trip.findById(req.params.id);
+
+    if (!trip) {
+      return res.status(404).json({ message: "Trip not found" });
+    }
+
+    res.status(200).json(trip);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching trip",
+    });
+  }
+};
 
 // Create a trip
 export const addTrip = async (req, res) => {
@@ -59,6 +76,7 @@ export const addTrip = async (req, res) => {
       imageUrl,
       maxParticipants,
       availableSeats,
+      createdBy: req.user.userId,
     });
 
     await newTrip.save();

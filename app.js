@@ -9,9 +9,19 @@ import contactRoutes from "./routes/contact.route.js";
 import { configDotenv } from "dotenv";
 import { authorization } from "./middlewares/auth.middleware.js";
 configDotenv();
+import cors from "cors";
 
 const app = express();
 app.use(express.json());
+
+app.use(cors({
+    origin: process.env.FRONTED_URL || "http://localhost:5173",
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    
+})
+
+)
 
 app.use("/api/auth", authRoutes);
 app.use("/api", subsbcriberRoutes);
