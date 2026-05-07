@@ -65,6 +65,7 @@ export const loginUser = async (req, res) => {
       {
         userId: user._id,
         name: user.name,
+        role: user.role,
       },
       "This-is-my-jwt-secret",
       { expiresIn: "1h" },
@@ -74,6 +75,7 @@ export const loginUser = async (req, res) => {
       {
         userId: user._id,
         name: user.name,
+        role: user.role,
       },
       "This-is-my-jwt-refresh-secret",
       { expiresIn: "7d" },
@@ -107,6 +109,7 @@ export const refreshToken = (req, res) => {
       {
         userId: decoded.userId,
         name: decoded.name,
+        role: decoded.role,
       },
       "This-is-my-jwt-secret",
       { expiresIn: "1h" },
