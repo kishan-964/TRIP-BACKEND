@@ -1,13 +1,39 @@
 import { Booking } from "../models/bookings.model.js";
+import { Trip } from "../models/trip.model.js";
 
 // Get all bookings
 export const getBookigs = async (req, res) => {
   try {
-    const bookings = await Booking.find();
+    const bookings = await Booking.find().populate("tripId", "title description price");
 
-    if (bookings.length === 0) {
-      return res.status(404).json({ message: "No bookings found" });
-    }
+
+    res.status(200).json(bookings);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching bookings",
+    });
+  }
+};
+
+// Get a booking by ID
+export const getBookigById = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const booking = await Booking.findById(id).populate("tripId", "title description price");
+
+    res.status(200).json(booking);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching booking",
+    });
+  }
+};
+
+// Get my bookings
+export const getMyBookings = async (req, res) => {
+  try {
+    const bookings = await Booking.find({ customerId: req.user.userId });
+
 
     res.status(200).json(bookings);
   } catch (error) {
@@ -21,35 +47,51 @@ export const getBookigs = async (req, res) => {
 export const addBooking = async (req, res) => {
   try {
     const {
-      customerName,
+      
       customerEmail,
       customerPhone,
       numberOfPeople,
-      totalPrice,
-      bookingDate,
+      
+      tripId
     } = req.body;
 
     if (
-      !customerName ||
+      
       !customerEmail ||
       !customerPhone ||
       !numberOfPeople ||
-      !totalPrice
+      
+      !tripId
     ) {
       return res.status(400).json({ message: "All fields are required" });
     }
+      
+    const trip = await Trip.findById(tripId);
+    if(!trip){
+      return res.status(400).json({message:"trip not found"})
+    }     
+
+    if( trip.availableSeats < numberOfPeople){
+      return res.status(400).json({message:"Not enough seats available"})
+    }
 
     const newBooking = new Booking({
-      customerName,
+      customerName: req.user.name,
       customerEmail,
       customerPhone,
       numberOfPeople,
-      totalPrice,
-      bookingDate,
-      status: "pending",
-    });
-
+      totalPrice: numberOfPeople * trip.price,
+      tripId: tripId,
+      customerId: req.user.userId
+      
+    }); 
+    
     await newBooking.save();
+
+    trip.availableSeats -= numberOfPeople;
+    await trip.save();
+
+   
     res.status(201).json(newBooking);
   } catch (error) {
     res.status(500).json({

@@ -35,6 +35,12 @@ const bookingSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+
+    customerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref:"User",
+      required: true,
+    }
   },
   {
     timestamps: true,
